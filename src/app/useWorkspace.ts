@@ -118,7 +118,7 @@ export function useWorkspace(initial: LinkRequest | null = null): Workspace {
     });
   }, []);
 
-  /** Swap in a new database and rebuild everything from it. */
+  /** Replace the database, rebuild its history, and save the workspace. */
   const replace = useCallback(
     async (db: MinigrafDb, meta: Meta, rules: string[]) => {
       dbRef.current?.free();

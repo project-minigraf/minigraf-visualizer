@@ -134,7 +134,7 @@ export function Inspector({ vm, selected, onSelect, onCursor, onShowMap, sample,
       <section>
         <h3>At the cursor</h3>
         {current.length === 0 && incoming.length === 0 ? (
-          <p className="muted small">Nothing about this entity is visible at the cursor.</p>
+          <p className="muted small">No facts for this entity at the selected transaction and valid time.</p>
         ) : (
           <table className="kv wide">
             <tbody>
