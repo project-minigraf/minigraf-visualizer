@@ -178,7 +178,7 @@ const dependencies: Sample = {
   id: "dependencies",
   title: "Dependency upgrades",
   summary: "A service's dependency graph changes release by release. Ask what it looked like at any release.",
-  hint: "Use the query console with the time cursor pinned: the same query returns the dependency set of whatever release you scrub to.",
+  hint: "Choose a release with the transaction slider, then run a query with the time cursor pinned to list that release's dependencies.",
   queries: [
     "(query [:find ?name :where [:myapp :depends-on ?d] [?d :pkg/name ?name]])",
     "(query [:find ?name :where (dep :myapp ?d) [?d :pkg/name ?name]])",

@@ -1,6 +1,5 @@
-// Pure, in-memory time travel over an extracted History. These functions mirror
-// Minigraf's own filters so the UI can scrub instantly without a query per
-// frame. The test suite checks them against the real engine.
+// Filter the loaded history in memory without running a database query when
+// the cursor moves. Tests compare these filters with the Minigraf engine.
 
 import type { ValidAt } from "./datalog";
 import type { FactVersion, History } from "./history";
@@ -53,7 +52,7 @@ export function changeAt(f: FactVersion, asOf: number): ChangeState {
   return "same";
 }
 
-/** Earliest and latest interesting valid-time instants in the history (finite bounds only). */
+/** Padded display range based on finite valid-time bounds and the current time. */
 export function validTimeExtent(history: History, nowMs: number): [number, number] {
   let lo = Infinity;
   let hi = -Infinity;

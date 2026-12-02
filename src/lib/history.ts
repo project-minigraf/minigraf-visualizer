@@ -188,9 +188,8 @@ export async function extractHistory(
 }
 
 /**
- * Bring `previous` up to date after new transactions were written to the same
- * database. Only the new transactions are read. Falls back to a full rebuild
- * if the database did not simply grow.
+ * Read only new transactions from the same database. Rebuild the full history
+ * if the transaction count, capped by the limit, falls below `previous.maxTx`.
  */
 export async function extendHistory(
   db: MinigrafDb,

@@ -2,14 +2,14 @@
 
 **[Open the visualizer →](https://project-minigraf.github.io/minigraf-visualizer/)**
 
-Time travel visualizer for [Minigraf](https://github.com/project-minigraf/minigraf) bi-temporal databases. Part of the Minigraf ecosystem.
+Time travel visualizer for [Minigraf](https://github.com/project-minigraf/minigraf) bi-temporal databases.
 
 Minigraf keeps two kinds of time for every fact:
 
 - **Transaction time**: when the fact was written. You query the past with `:as-of N`.
 - **Valid time**: when the fact was true in the real world. You query it with `:valid-at`.
 
-This app lets you move along both axes and see the graph change. Everything runs in your browser on the real Minigraf engine (the `@minigraf/browser` WebAssembly build). No server is involved.
+Choose a transaction and set valid time to Now, a date, or Any to see that view of the graph. Queries run in your browser using the `@minigraf/browser` WebAssembly build, without a database server.
 
 ![Graph view of the dependency sample at transaction 8](docs/graph.png)
 
@@ -18,7 +18,7 @@ This app lets you move along both axes and see the graph change. Everything runs
 - **Scrub transaction time.** Step, drag or press play. The graph shows what a query at that transaction sees. Green marks what the transaction added. Red marks what it removed.
 - **Scrub valid time.** Pick *Now*, a date, or *Any*. The slider snaps to the dates where facts start and stop.
 - **Read the bitemporal map.** Each fact version is a box: valid time across, transaction time up. A box that stops below the top was retracted. Drag in the map to move both cursors at once.
-- **Inspect an entity.** See what is true at the cursor and every version it ever had, with the transaction that wrote or retracted it. Click a version to jump there.
+- **Inspect an entity.** See the entity's facts and incoming links at the selected transaction and valid time. The inspector also lists all loaded versions and the transactions that wrote or removed them. Click a version to jump there.
 - **Run Datalog.** The console can pin each query to the time cursor. It adds `:as-of` and `:valid-at` for you. Writes become new transactions and the history is rebuilt.
 - **Open and save `.graph` files.** Files are byte-compatible with native Minigraf. Open a file made by the Rust, Python or other bindings (checkpoint it first so no `.wal` sidecar is pending).
 - **Share a view.** The address bar holds the sample, cursor, selection and view, for example `#sample=careers&tx=6&vt=2023-06-01T00:00:00Z&e=:alice&view=map`. A link can also carry its own Datalog script (see [Linking to the visualizer](#linking-to-the-visualizer)).
@@ -32,7 +32,7 @@ Your workspace is kept in the browser (IndexedDB) and comes back when you reload
 1. **Load data.** Start with a sample, open a `.graph` file, or press *New* and write facts in the *Query* tab.
 2. **Find the change you care about.** Read the transaction log on the left. Each row shows how many fact versions it added (`+`) and removed (`−`). Click a row, or press play, and watch the graph. Green is new at that transaction. Red is gone.
 3. **Look at one entity or attribute over time.** Click a node. The inspector lists every version with its valid range and the transactions that wrote and removed it. Open the *Bitemporal map* and filter by entity or attribute to see the valid-time intervals as boxes.
-4. **Pick a point in both times.** Drag in the map, or use the two sliders. The transaction slider sets what the database knew. The valid-time slider sets the date you ask about.
+4. **Set transaction time and valid time.** Drag in the map or use the sliders to choose a transaction and a valid-time setting.
 5. **Ask a question at that point.** In the *Query* tab, keep *Run at the time cursor* on. Your query runs with the cursor's `:as-of` and `:valid-at` added, and the console shows the exact query it ran. Clauses you write yourself are kept.
 6. **Keep or share it.** Save the database as a `.graph` file, or copy the address bar link (built-in samples only).
 
@@ -93,9 +93,9 @@ Minigraf does not expose its fact log directly. The visualizer rebuilds it with 
 2. For each transaction `N`, it runs one query with `:as-of N` and `:any-valid-time`. The query binds each fact's metadata through the pseudo-attributes `:db/tx-count`, `:db/tx-id`, `:db/valid-from` and `:db/valid-to`.
 3. It compares each snapshot with the one before. A fact version that appears at `N` was asserted by `N`. One that disappears at `N` was removed by `N`. Usually that is a `retract`. It can also be a `transact` that writes the same fact with the same valid-time window again: Minigraf then keeps only the newest copy.
 
-Once hidden, a version never comes back, so this diff is exact. When you write through the console, only the new transactions are read.
+A fact version never reappears after it is superseded or retracted, so comparing successive snapshots finds every change. When you write through the console, only the new transactions are read.
 
-After that, moving the cursors is pure JavaScript, so it is instant. The filters use the same rules as the engine: a fact is visible when `tx-asserted ≤ N < tx-retracted` and `valid-from ≤ t < valid-to`. The test suite checks this against the real engine at every transaction and every valid-time boundary of every sample.
+Moving the cursors filters the loaded history without running another database query. The filters use the same rules as the engine: a fact is visible when `tx-asserted ≤ N < tx-retracted` and `valid-from ≤ t < valid-to`. The test suite compares these filters with the Minigraf engine at every transaction and every valid-time boundary of every sample.
 
 Minigraf stores `:alice` as a UUID (v5 of the keyword in the OID namespace). The app computes the same UUID, so a value like `:bob` becomes an edge to the entity `:bob`. It also remembers the keywords used in the scripts it runs, so nodes keep readable names. In an opened `.graph` file, entities that no keyword refers to are labelled by a `name`, `title` or `label` attribute, or by a short id.
 
@@ -107,7 +107,7 @@ Minigraf stores `:alice` as a UUID (v5 of the keyword in the OID namespace). The
 - The wall-clock time of a retraction-only transaction is not queryable, so the log shows "retract" instead of a time.
 - All times are shown and entered in UTC. Minigraf's `:valid-at` takes whole seconds, so a pinned query rounds the valid-time cursor down to the second.
 - An opened `.graph` file does not record the keywords used to write it. Entities are named from keyword values that point at them, or from a `name`, `title` or `label` attribute. Other entities show a short id.
-- Query results come from the real engine. The graph, map and tables use the rebuilt history, which is checked against the engine in the tests.
+- Queries run in Minigraf. The graph, map and tables use the history reconstructed from Datalog snapshots.
 - The app runs in the browser only and needs WebAssembly. Your workspace stays in that browser.
 
 ## Development
